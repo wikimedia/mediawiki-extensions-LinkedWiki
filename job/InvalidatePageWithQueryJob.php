@@ -1,14 +1,18 @@
 <?php
-
-use MediaWiki\MediaWikiServices;
-use MediaWiki\Title\Title;
-
 /**
- * @copyright (c) 2021 Bordercloud.com
- * @author Karima Rafes <karima.rafes@bordercloud.com>
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
  * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
  * @license CC-BY-SA-4.0
  */
+
+namespace MediaWiki\Extension\LinkedWiki;
+
+use MediaWiki\JobQueue\Job;
+use MediaWiki\JobQueue\Jobs\RefreshLinksJob;
+use MediaWiki\JobQueue\Utils\PurgeJobUtils;
+use MediaWiki\MediaWikiServices;
+use MediaWiki\Title\Title;
 
 class InvalidatePageWithQueryJob extends Job {
 	public function __construct() {

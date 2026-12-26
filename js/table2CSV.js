@@ -4,8 +4,8 @@
  * @see https://www.mediawiki.org/wiki/Extension:LinkedWiki
  *
  * @author Karima Rafes < karima dot rafes@gmail.com >
+ * @param {jQuery} $ jQuery instance
  */
-/* globals jQuery */
 ( function ( $ ) {
 	$( () => {
 		jQuery.fn.table2CSV = function ( pOptions ) {

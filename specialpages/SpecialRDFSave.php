@@ -1,5 +1,14 @@
 <?php
+/**
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
+ * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
+ * @license CC-BY-SA-4.0
+ */
 
+namespace MediaWiki\Extension\LinkedWiki;
+
+use Exception;
 use MediaWiki\Config\Config;
 use MediaWiki\Config\ConfigFactory;
 use MediaWiki\Html\Html;
@@ -7,14 +16,8 @@ use MediaWiki\JobQueue\JobQueueGroup;
 use MediaWiki\Language\Language;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\Title;
+use OOUI;
 use Wikimedia\Rdbms\ILoadBalancer;
-
-/**
- * @copyright (c) 2021 Bordercloud.com
- * @author Karima Rafes <karima.rafes@bordercloud.com>
- * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
- * @license CC-BY-SA-4.0
- */
 
 /**
  * This special page can refresh the RDF data of wiki in one named graph in a RDF database and clear this graph.
@@ -258,10 +261,10 @@ EOT
 					);
 				}
 			}
-			$output->addHTML(
-				"Nb job queues: <span id='testJobsResult'>"
-				. count( $this->jobQueueGroup->getQueuesWithJobs() ) . "</span>"
-			);
+// $output->addHTML(
+//				"Nb job queues: <span>"
+//				. count( $this->jobQueueGroup->getQueuesWithJobs() ) . "</span>"
+//			);
 
 		}
 		$this->endSpecialPage();
@@ -463,12 +466,12 @@ EOT;
 				Html::element(
 					'td',
 					[ 'style' => 'text-align: center;' ],
-					$$this->contentLanguage->timeanddate( $row->page_touched )
+					$this->contentLanguage->timeanddate( $row->page_touched )
 				) .
 				Html::element(
 					'td',
 					[ 'style' => 'text-align: center;' ],
-					$$this->contentLanguage->timeanddate( $row->page_links_updated )
+					$this->contentLanguage->timeanddate( $row->page_links_updated )
 				) .
 				Html::element(
 					'td',

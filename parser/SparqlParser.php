@@ -1,10 +1,20 @@
 <?php
+/**
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
+ * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
+ * @license CC-BY-SA-4.0
+ */
 
+namespace MediaWiki\Extension\LinkedWiki;
+
+use Exception;
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Parser\Parser;
 
 /**
- * @copyright (c) 2021 Bordercloud.com
- * @author Karima Rafes <karima.rafes@bordercloud.com>
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
  * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
  * @license CC-BY-SA-4.0
  */

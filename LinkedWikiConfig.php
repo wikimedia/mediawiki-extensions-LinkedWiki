@@ -1,12 +1,15 @@
 <?php
 /**
- * @copyright (c) 2021 Bordercloud.com
- * @author Karima Rafes <karima.rafes@bordercloud.com>
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
  * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
  * @license CC-BY-SA-4.0
  */
 
+namespace MediaWiki\Extension\LinkedWiki;
+
 use BorderCloud\SPARQL\SparqlClient;
+use Exception;
 use MediaWiki\MediaWikiServices;
 
 class LinkedWikiConfig {
@@ -724,6 +727,8 @@ class LinkedWikiConfig {
 		$varCheckRDFPage = $config->get( "CheckRDFPage" );
 		$varQuerySparqlInSpecialPage = $config->get( "QuerySparqlInSpecialPage" );
 		$varSPARQLParserTableByDefault = $config->get( "SPARQLParserTableByDefault" );
+		$varNamespaceDataShow = $config->get( "NamespaceDataShow" );
+		$varRDFpipe = $config->get( "RDFPipePath" );
 
 		$html = "";
 
@@ -762,6 +767,9 @@ class LinkedWikiConfig {
 		$html .= "</th>";
 		$html .= "<td>";
 		$html .= $varCheckRDFPage ? "Enable" : "Disable";
+		$html .= "<br/>Tool used :<pre>";
+		$html .= htmlentities( $varRDFpipe );
+		$html .= "</pre>";
 		$html .= "</td>";
 		$html .= "</tr>";
 
@@ -781,6 +789,15 @@ class LinkedWikiConfig {
 		$html .= "<td><pre>";
 		$html .= htmlentities( $varSPARQLParserTableByDefault );
 		$html .= "</pre></td>";
+		$html .= "</tr>";
+
+		$html .= "<tr>";
+		$html .= "<th>";
+		$html .= 'NamespaceDataShow <br/>($wgLinkedWikiNamespaceDataShow)';
+		$html .= "</th>";
+		$html .= "<td>";
+		$html .= $varNamespaceDataShow ? "Enable" : "Disable";
+		$html .= "</td>";
 		$html .= "</tr>";
 
 		$html .= "</table>";
