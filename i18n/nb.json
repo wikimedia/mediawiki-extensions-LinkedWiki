@@ -15,7 +15,7 @@
 	"linkedwiki-specialrdfsave": "Oppdater databasen",
 	"linkedwiki-category-rdf-page": "RDF-side",
 	"linkedwiki-category-rdf-schema": "RDF-skjema",
-	"linkedwiki-specialrdfunit": "RDF-testtilfeller",
+	"linkedwiki-specialshaclreport": "SHACL-rapport",
 	"linkedwiki-specialsparqlflinteditor": "SPARQL Flint-redigering",
 	"linkedwiki-specialsparqlquery": "SPARQL-redigering",
 	"linkedwiki-specialsparqlquery_categorysparqlquery": "SPARQL-spørring",
@@ -35,5 +35,5 @@
 	"linkedwiki-specialsparqlquery_seethedoc": "Se dokumentasjonen",
 	"linkedwiki-specialsparqlquery_result": "Resultat",
 	"action-data-edit": "redigere datasider (i navnerommene Data og UserData), overføre disse dataene med [[Special:RDFSave]] og sjekke RDF-grafer",
-	"right-data-edit": "Redigere datasider (i navnerommene Data og UserData), overføre disse dataene med [[Special:RDFSave]] og sjekke RDF-grafer med [[Special:RDFUnit]]. [https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:LinkedWiki/Import_in_wiki_to_write,_check,_transfer_and_validate_RDF Dokumentasjon]"
+	"right-data-edit": "Redigere datasider (i navnerommene Data og UserData), overføre disse dataene med [[Special:RDFSave]] og sjekke RDF-grafer med [[Special:SHACLReport]]. [https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:LinkedWiki/Import_in_wiki_to_write,_check,_transfer_and_validate_RDF Dokumentasjon]"
 }

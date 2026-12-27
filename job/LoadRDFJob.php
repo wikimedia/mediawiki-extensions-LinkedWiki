@@ -1,22 +1,25 @@
 <?php
-
 /**
- * @copyright (c) 2021 Bordercloud.com
- * @author Karima Rafes <karima.rafes@bordercloud.com>
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
  * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
  * @license CC-BY-SA-4.0
  */
 
-use MediaWiki\Title\Title;
+namespace MediaWiki\Extension\LinkedWiki;
+
+use Exception;
+use MediaWiki\JobQueue\Job;
+use MediaWiki\Page\PageReference;
 
 class LoadRDFJob extends Job {
 	/**
-	 * @param Title $title
+	 * @param PageReference $page
 	 * @param array $params
 	 */
-	public function __construct( $title, $params ) {
+	public function __construct( $page, $params ) {
 		// Replace synchroniseThreadArticleData with an identifier for your job.
-		parent::__construct( 'LoadRDF', $title, $params );
+		parent::__construct( 'LoadRDF', $page, $params );
 		$this->removeDuplicates = true;
 	}
 
@@ -27,7 +30,7 @@ class LoadRDFJob extends Job {
 	 */
 	public function run() {
 		try {
-			LinkedWikiStatus::loadTagsRDFInPage( $this->title );
+			LinkedWikiStatus::loadTagsRDFInPage( $this->getTitle() );
 		} catch ( Exception $e ) {
 			$this->setLastError( "Error LoadRDFJob: " . $e->getMessage() );
 		}

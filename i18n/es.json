@@ -19,7 +19,7 @@
 	"linkedwiki-category-rdf-schema": "Esquema RDF",
 	"linkedwiki-category-query": "Consulta de SPARQL",
 	"linkedwiki-category-query-error": "Consulta SPARQL defectuosa",
-	"linkedwiki-specialrdfunit": "Casos de prueba RDF",
+	"linkedwiki-specialshaclreport": "Informe de la SHACL",
 	"linkedwiki-specialsparqlquery": "Editor de SPARQL",
 	"linkedwiki-specialsparqlquery_categorysparqlquery": "Consulta de SPARQL",
 	"linkedwiki-specialsparqlquery_query": "Consulta",

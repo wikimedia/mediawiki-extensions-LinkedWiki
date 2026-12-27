@@ -2,23 +2,24 @@
 	"name": "LinkedWiki",
 	"private": true,
 	"scripts": {
-		"test": "grunt test",
-		"fix": "grunt test --fix",
-		"buildcss": "sass  resources/bootstrap/scss/custom.scss resources/bootstrap/dist/bootstrap.light.css; sass  resources/bootstrap/scss/custom.scss resources/bootstrap/dist/bootstrap.light.min.css --style compressed"
+		"test": "eslint . && grunt stylelint banana",
+		"fix": "eslint --fix . && grunt stylelint banana --fix",
+		"buildcss": "sass --quiet resources/bootstrap/scss/custom.scss resources/bootstrap/dist/bootstrap.light.css && sass --quiet --style=compressed resources/bootstrap/scss/custom.scss resources/bootstrap/dist/bootstrap.light.min.css"
 	},
 	"devDependencies": {
-		"eslint-config-wikimedia": "0.32.6",
+		"eslint": "^8.57.0",
+		"eslint-config-wikimedia": "^0.33.1",
 		"grunt": "1.6.3",
 		"grunt-banana-checker": "0.13.0",
-		"grunt-eslint": "24.3.0",
-		"grunt-stylelint": "0.21.0",
-		"sass": "^1.69.3",
-		"stylelint-config-wikimedia": "0.20.0"
+		"grunt-eslint": "27.0.0",
+		"grunt-stylelint": "0.22.0",
+		"sass": "^1.109.0",
+		"stylelint-config-wikimedia": "0.21.1",
+		"typescript": "~5.9.3"
 	},
 	"dependencies": {
-		"@fortawesome/fontawesome-free": "^5.15.4",
-		"bootstrap": "4.6.2",
-		"popper.js": "1.16.1",
-		"sgvizler2": "^1.7.6"
+		"@fortawesome/fontawesome-free": "^7.3.1",
+		"bootstrap": "5.3.9",
+		"sgvizler2": "^1.8.0"
 	}
 }

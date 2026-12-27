@@ -12,7 +12,7 @@
 	"linkedwiki-category-rdf-schema": "RDF-Scheema",
 	"linkedwiki-category-query": "SPARQL-Requête",
 	"linkedwiki-category-query-error": "Feelerhaft SPARQL-Requête",
-	"linkedwiki-specialrdfunit": "RDF-Testfäll",
+	"linkedwiki-specialshaclreport": "SHACL-Rapport",
 	"linkedwiki-specialsparqlflinteditor": "SPARQL-Flint-Editeur",
 	"linkedwiki-specialsparqlquery": "SPARQL-Editeur",
 	"linkedwiki-specialsparqlquery_categorysparqlquery": "SPARQL-Requête",

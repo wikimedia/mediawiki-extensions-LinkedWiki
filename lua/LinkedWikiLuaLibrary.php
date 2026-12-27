@@ -1,18 +1,21 @@
 <?php
-
-use BorderCloud\SPARQL\ParserSparql;
-use MediaWiki\Extension\Scribunto\Engines\LuaCommon\LibraryBase;
-use MediaWiki\MediaWikiServices;
-use MediaWiki\Request\FauxRequest;
-use MediaWiki\Title\Title;
-
 /**
- * @package Bourdercloud/linkedwiki
- * @copyright (c) 2021 Bordercloud.com
- * @author Karima Rafes <karima.rafes@bordercloud.com>
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
  * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
  * @license CC-BY-SA-4.0
  */
+
+namespace MediaWiki\Extension\LinkedWiki;
+
+use BorderCloud\SPARQL\ParserSparql;
+use Exception;
+use MediaWiki\Context\RequestContext;
+use MediaWiki\Extension\Scribunto\Engines\LuaCommon\LibraryBase;
+use MediaWiki\MediaWikiServices;
+use MediaWiki\Request\FauxRequest;
+use MediaWiki\Request\WebRequest;
+use MediaWiki\Title\Title;
 
 // Libraries
 //require_once( dirname(__FILE__) ."/../LinkedWikiConfig.php");
@@ -210,8 +213,9 @@ class LinkedWikiLuaLibrary extends LibraryBase {
 	public function setLang( $tagLang ) {
 		$langTrim = trim( $tagLang );
 		$this->checkType( 'setLang', 1, $langTrim, 'string' );
-		if ( empty( $this->objConfig ) && $this->objConfig->getLang() != $langTrim ) {
-			$this->getInstanceConfig()->setLang( $langTrim );
+		$config = $this->getInstanceConfig();
+		if ( $config->getLang() !== $langTrim ) {
+			$config->setLang( $langTrim );
 		}
 	}
 

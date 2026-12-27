@@ -1,15 +1,17 @@
 <?php
-
-use MediaWiki\Config\Config;
-use MediaWiki\Config\ConfigFactory;
-use MediaWiki\SpecialPage\SpecialPage;
-
 /**
- * @copyright (c) 2021 Bordercloud.com
- * @author Karima Rafes <karima.rafes@bordercloud.com>
+ * @copyright (c) 2026 Karima Rafes
+ * @author Karima Rafes <karima.rafes@gmail.com>
  * @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
  * @license CC-BY-SA-4.0
  */
+
+namespace MediaWiki\Extension\LinkedWiki;
+
+use MediaWiki\Config\Config;
+use MediaWiki\Config\ConfigFactory;
+use MediaWiki\Html\Html;
+use MediaWiki\SpecialPage\SpecialPage;
 
 class SpecialSparqlQuery extends SpecialPage {
 
@@ -33,167 +35,115 @@ class SpecialSparqlQuery extends SpecialPage {
 	 * @param null $par
 	 */
 	public function execute( $par = null ) {
-		// https://www.mediawiki.org/wiki/OOjs_UI/Using_OOjs_UI_in_MediaWiki
+		$this->setHeaders();
 		$output = $this->getOutput();
 		$output->addModules( [ 'ext.LinkedWiki.SpecialSparqlQuery' ] );
 
-		$querySparqlInSpecialPage = $this->config->get( 'QuerySparqlInSpecialPage' );
+		$request = $this->getRequest();
 		$configDefault = $this->config->get( 'SPARQLServiceByDefault' );
 
-		$query = isset( $_REQUEST["query"] ) ? stripslashes( $_REQUEST["query"] ) : "";
-		$endpoint = isset( $_REQUEST["endpoint"] ) ? trim( $_REQUEST["endpoint"] ) : '';
-		$config = isset( $_REQUEST["config"] ) ? trim( $_REQUEST["config"] ) : $configDefault;
-		$idConfig = !empty( $config ) && $config != "other" ? $config : "";
-		$radioCache = isset( $_REQUEST["radio"] ) ? trim( $_REQUEST["radio"] ) : 'sgvizler2';
-		$html = "";
+		$query = $request->getText( 'query' );
+		$endpoint = trim( $request->getText( 'endpoint' ) );
+		$config = trim( $request->getText( 'config', $configDefault ?? '' ) );
+		$idConfig = $config !== 'other' ? $config : '';
+		$isPhp = $request->getText( 'radio', 'sgvizler2' ) === 'php';
+		// Elements only used by the JavaScript visualizations
+		$jsOnly = 'lw-sgvizler-only' . ( $isPhp ? ' d-none' : '' );
 
-		// build page
 		$output->addWikiMsg( 'linkedwiki-specialsparqlquery_mainpage' );
-		$html .= "<form method='post' name='formQuery' id='formSparqlQuery'>";
 
-		$html .= "<div class=\"form-group row\">
-            <label for=\"endpoint\" class=\"col-2 col-form-label\">"
-			. wfMessage( 'linkedwiki-specialsparqlquery_chooseaconfiguration' )->text() . "</label>
-            <div class=\"col-10\">";
-		$html .= $this->printSelectConfig( $idConfig );
-		$html .= "</div>
-        </div>";
+		$html = Html::openElement( 'div', [ 'class' => 'container-fluid px-0 py-3' ] );
+		$html .= Html::openElement( 'form', [
+			'method' => 'post',
+			'name' => 'formQuery',
+			'id' => 'formSparqlQuery'
+		] );
 
-		$html .= "<div class=\"form-group row\" id='fieldEndpoint' ";
+		// Configuration
+		$html .= $this->formRow(
+			'linkedwiki-specialsparqlquery_chooseaconfiguration',
+			'config',
+			$this->printSelectConfig( $idConfig )
+		);
 
-		if ( empty( $endpoint ) ) {
-			$html .= "style='display: none;'";
-		}
+		// Endpoint (only for the configuration "Other")
+		$html .= $this->formRow(
+			'linkedwiki-specialsparqlquery_endpointsparql',
+			'endpointOther',
+			Html::element( 'input', [
+				'class' => 'form-control',
+				'type' => 'url',
+				'id' => 'endpointOther',
+				'name' => 'endpoint',
+				'value' => $endpoint
+			] ) . Html::element(
+				'div',
+				[ 'class' => 'form-text' ],
+				'Example: https://query.wikidata.org/sparql'
+			),
+			[ 'id' => 'fieldEndpoint', 'class' => $idConfig !== '' ? 'd-none' : '' ]
+		);
 
-		$html .= ">
-            <label for=\"endpointOther\" class=\"col-2 col-form-label\">";
-		$html .= wfMessage( 'linkedwiki-specialsparqlquery_endpointsparql' )->text() . "</label>
-            <div class=\"col-10\">
-                <input class=\"form-control\" type=\"url\"
-                 value=\"" . $endpoint . "\" id=\"endpointOther\"
-                 name=\"endpoint\"/>
-                <small class=\"form-text text-muted\"
-                >Example: https://query.wikidata.org/sparql</small>
-            </div>
-        </div>";
+		// Query
+		$html .= $this->formRow(
+			'linkedwiki-specialsparqlquery_query',
+			'query',
+			Html::textarea(
+				'query',
+				$query !== '' ? $query : $this->config->get( 'QuerySparqlInSpecialPage' ),
+				[
+					'class' => 'form-control font-monospace',
+					'id' => 'query',
+					'rows' => 8,
+					'lang' => 'sparql',
+					'dir' => 'ltr',
+					'spellcheck' => 'false'
+				]
+			)
+		);
 
-		$html .= "
-        <div class=\"form-group row\">
-            <label for=\"query\" class=\"col-2 col-form-label\">
-            " . wfMessage( 'linkedwiki-specialsparqlquery_query' )->text() . "</label>
-            <div class=\"col-10\">
-        <textarea class=\"form-control\" id=\"query\" name='query'  rows=\"8\"  lang=\"sparql\">";
+		// Rendering mode
+		$radios = $this->radio(
+			'radio1',
+			'sgvizler2',
+			!$isPhp,
+			$this->msg( 'linkedwiki-specialsparqlquery_option1part1javascriptvisualizationsof' )->escaped()
+			. ' ' . Html::element( 'a', [ 'href' => 'https://bordercloud.github.io/sgvizler2/' ], 'Sgvizler2' )
+			. ' ' . $this->msg( 'linkedwiki-specialsparqlquery_option1part2details' )->escaped()
+		);
+		$radios .= $this->radio(
+			'radio2',
+			'php',
+			$isPhp,
+			$this->msg( 'linkedwiki-specialsparqlquery_option2tableonly' )->escaped()
+		);
+		$html .= Html::rawElement( 'div', [ 'class' => 'row mb-3' ],
+			Html::rawElement( 'div', [ 'class' => 'col-sm-10 offset-sm-2' ], $radios )
+		);
 
-		$strQuery = $query != "" ? $query : $querySparqlInSpecialPage;
-		$html .= $strQuery;
+		$html .= $this->printSgvizlerOptions( $jsOnly );
+		$html .= $this->printActions( $jsOnly );
 
-		$html .= "</textarea>
-            </div>
-        </div>
-        ";
+		$html .= Html::closeElement( 'form' );
+		$html .= Html::closeElement( 'div' );
 
-		$checkedPhp = $radioCache == "php" ? "checked" : "";
-		$checkedSgvizler = $radioCache == "sgvizler2" ? "checked" : "";
-		$html .= "<div class=\"form-group row\">
-            <label for=\"endpoint\" class=\"col-2 col-form-label\"></label>
-            <div class=\"col-10\">
-                <div class=\"custom-control custom-radio\">
-                    <input id=\"radio1\" type=\"radio\"  name=\"radio\"
-                    aria-label=\"Charts of Sgvizler2 (wihtout cache and only for public data)\"
-                           class=\"custom-control-input\"
-                           value='sgvizler2' " . $checkedSgvizler . ">
-                    <label class=\"custom-control-label\" for=\"radio1\">
-                    " . wfMessage(
-						'linkedwiki-specialsparqlquery_option1part1javascriptvisualizationsof'
-						)->text() . "
-                        <a href=\"https://bordercloud.github.io/sgvizler2\">Svizgler2</a>
-                    " . wfMessage( 'linkedwiki-specialsparqlquery_option1part2details' )->text() . "
-                         </label>
-                </div>
-                <div class=\"custom-control custom-radio\">
-                    <input id=\"radio2\" type=\"radio\" name=\"radio\"
-                     aria-label=\"With cache, table only (PHP)\"
-                           class=\"custom-control-input\"
-                           value='php' " . $checkedPhp . ">
-                    <label class=\"custom-control-label\" for=\"radio2\"
-                    >" . wfMessage( 'linkedwiki-specialsparqlquery_option2tableonly' )->text() . "
-                    </label>
-                </div>
-            </div>
-        </div>
-        <div id=\"sgvizlerInputsForm\" ";
+		// Tabs
+		$html .= Html::rawElement( 'ul', [
+			'class' => 'nav nav-tabs mt-3',
+			'role' => 'tablist',
+			'id' => 'tabSparqlQuery'
+		],
+			$this->tabButton( 'resultTab', 'linkedwiki-specialsparqlquery_result', true )
+			. $this->tabButton( 'wikiTab', 'linkedwiki-specialsparqlquery_usethisquery' )
+			. $this->tabButton( 'htmlTab', 'linkedwiki-specialsparqlquery_html', false, $jsOnly )
+			. $this->tabButton( 'scriptTab', 'linkedwiki-specialsparqlquery_javascript', false, $jsOnly )
+		);
 
-		if ( $radioCache == "php" ) {
-			$html .= "style='display: none;'";
-		}
+		$html .= Html::openElement( 'div', [ 'class' => 'tab-content' ] );
 
-		$html .= ">
-            <div class=\"form-group row\">
-                <label for=\"options\" class=\"col-2 col-form-label\">
-                " . wfMessage( 'linkedwiki-specialsparqlquery_options' )->text() . "</label>
-                <div class=\"col-10\">
-                    <input class=\"form-control\" type=\"input\" id=\"options\"
-                     value='width=100%!height=500px'>
-                </div>
-            </div>
-            <div class=\"form-group row\">
-                <label for=\"logsLevel\" class=\"col-2 col-form-label\">
-                " . wfMessage( 'linkedwiki-specialsparqlquery_loglevel' )->text() . "</label>
-                <div class=\"col-10\">
-                    <select class=\"form-control\" id=\"logsLevel\">
-                        <option value=\"0\">0</option>
-                        <option value=\"1\">1</option>
-                        <option value=\"2\" selected>2</option>
-                    </select>
-                </div>
-            </div>
-            <div class=\"form-group row\">
-                <label for=\"logsLevel\" class=\"col-2 col-form-label\">
-                " . wfMessage( 'linkedwiki-specialsparqlquery_visualization' )->text() . "</label>
-                <div class=\"col-10\">
-                    <select class=\"selectpicker\" id=\"chart\"></select>
-                    <button id=\"seeDoc\" type=\"button\"
-                     class=\"btn btn-info info\">
-                     " . wfMessage( 'linkedwiki-specialsparqlquery_seethedoc' )->text() . "</button>
-                </div>
-            </div>
-        </div>";
-
-		$html .= "
-<div class=\"form-group row\">
-            <label  class=\"col-2 col-form-label\"></label>
-            <div class=\"col-10\">
-                <button id=\"execQuery\" type=\"button\" class=\"btn btn-primary btn-lg\">"
-			. wfMessage( 'linkedwiki-specialsparqlquery_sendquery' )->text() . "</button>
-            </div>
-</div>";
-
-		$html .= " </form>
- <ul class=\"nav nav-tabs\" role=\"tablist\" id='tabSparqlQuery'>
-    <li class=\"nav-item\">
-        <a class=\"nav-link active\" data-toggle=\"tab\" href=\"#resultTab\" role=\"tab\">
-        " . wfMessage( 'linkedwiki-specialsparqlquery_result' )->text() . "</a>
-    </li>
-    <li class=\"nav-item\">
-        <a class=\"nav-link\" data-toggle=\"tab\" href=\"#htmlTab\" role=\"tab\">"
-			. wfMessage( 'linkedwiki-specialsparqlquery_usethisquery' )->text() . "</a>
-    </li>
-</ul>
- <div class=\"tab-content\">
-    <div class=\"tab-pane active\" id=\"resultTab\" role=\"tabpanel\">
-        <div id=\"example\" style=\"padding: 25px;\"><div id=\"result\" ";
-
-		// insert api keys
-		if ( $this->config->has( 'GoogleApiKey' ) ) {
-			$html .= "data-googleapikey=\"" . $this->config->get( 'GoogleApiKey' ) . "\" \n";
-		}
-		if ( $this->config->has( 'OSMAccessToken' ) ) {
-			$html .= "data-osmaccesstoken=\"" . $this->config->get( 'OSMAccessToken' ) . "\" \n";
-		}
-		// end of div id=result
-		$html .= ">";
-
-		if ( !empty( $query ) ) {
+		// Tab: result
+		$table = '';
+		if ( $query !== '' && $isPhp ) {
 			$arr = SparqlParser::tableHTML(
 				null,
 				$query,
@@ -211,43 +161,51 @@ class SpecialSparqlQuery extends SpecialPage {
 				2,
 				'no result'
 			);
-			$html .= $arr[0];
+			$table = $arr[0];
 		}
-		$html .= "</div></div>
-    </div>
-    <div class=\"tab-pane\" id=\"htmlTab\" role=\"tabpanel\">
-        <div class=\"bg-faded\" style=\"padding: 25px;\">";
 
+		// The API keys are on the parent of #result, so they are not copied in the tab "HTML"
+		$attributes = [ 'id' => 'example', 'class' => 'p-4' ];
+		if ( $this->config->has( 'GoogleApiKey' ) ) {
+			$attributes['data-googleapikey'] = $this->config->get( 'GoogleApiKey' );
+		}
+		if ( $this->config->has( 'OSMAccessToken' ) ) {
+			$attributes['data-osmaccesstoken'] = $this->config->get( 'OSMAccessToken' );
+		}
+		$html .= Html::rawElement( 'div', [
+			'class' => 'tab-pane active',
+			'id' => 'resultTab',
+			'role' => 'tabpanel'
+		],
+			Html::rawElement( 'div', $attributes,
+				Html::rawElement( 'div', [ 'id' => 'result' ], $table )
+			)
+		);
+
+		// Tab: use this query in the wiki
+		$html .= Html::openElement( 'div', [
+			'class' => 'tab-pane',
+			'id' => 'wikiTab',
+			'role' => 'tabpanel'
+		] );
+		$html .= Html::openElement( 'div', [ 'class' => 'bg-light p-4' ] );
 		$output->addHTML( $html );
 		$output->addWikiMsg( 'linkedwiki-specialsparqlquery_usethisquery_tutorial' );
 
-		$html2 = "<pre lang=\"html\" id=\"consoleWiki\">";
-		if ( !empty( $query ) ) {
-			$template = "{{#sparql:\n" . htmlentities( $query, ENT_QUOTES, 'UTF-8' );
-			$errorMessage = "";
-			if ( $config == "other" && !empty( $endpoint ) ) {
-				$template .= "\n|endpoint=" . htmlentities( $endpoint, ENT_QUOTES, 'UTF-8' );
-			} elseif ( !empty( $config ) && $config != $configDefault ) {
-				$template .= "\n|config=" . htmlentities( $config, ENT_QUOTES, 'UTF-8' );
-			} elseif ( !empty( $config ) ) {
-				// do nothing
-			} else {
-				$errorMessage = "An endpoint Sparql or "
-					. "a configuration by default is not found.";
-			}
-			$template .= "\n}}";
-			if ( empty( $errorMessage ) ) {
-				$html2 .= $template;
-			} else {
-				$html2 .= $errorMessage;
-			}
-		}
-		$html2 .= "</pre></div>
-    </div>
-</div>";
+		$html = Html::element(
+			'pre',
+			[ 'id' => 'consoleWiki', 'dir' => 'ltr' ],
+			$this->wikiText( $query, $endpoint, $config, $configDefault )
+		);
+		$html .= Html::closeElement( 'div' );
+		$html .= Html::closeElement( 'div' );
 
-		$output->addHTML( $html2 );
-		$this->setHeaders();
+		// Tabs: HTML and JavaScript
+		$html .= $this->consolePane( 'htmlTab', 'consoleHtml' );
+		$html .= $this->consolePane( 'scriptTab', 'consoleScript' );
+
+		$html .= Html::closeElement( 'div' );
+		$output->addHTML( $html );
 	}
 
 	/**
@@ -255,49 +213,255 @@ class SpecialSparqlQuery extends SpecialPage {
 	 * @return string
 	 */
 	protected function printSelectConfig( $configIri ) {
-		$html = "";
+		$options = '';
 		$configs = $this->config->get( 'ConfigSPARQLServices' );
 
-		$html .= "<select id='config' name='config'  class=\"form-control\">";
 		foreach ( $configs as $key => $value ) {
-
-			if ( $key === "http://www.example.org" ) {
+			if ( $key === 'http://www.example.org' ) {
 				continue;
 			}
 
-			$html .= '<option value="' . $key . '" ';
-			if ( $key === $configIri ) {
-				$html .= "selected='selected' ";
+			$attributes = [
+				'value' => $key,
+				'selected' => $key === $configIri,
+				'data-credential' => isset( $value['login'] ) ? 'true' : 'false'
+			];
+			if ( !isset( $value['login'] ) ) {
+				$attributes['data-endpoint'] = $value['endpointRead'] ?? null;
+				$attributes['data-method'] = $value['HTTPMethodForRead'] ?? null;
+				$attributes['data-parameter'] = $value['nameParameterRead'] ?? null;
 			}
-			if ( isset( $value["login"] ) ) {
-				$html .= "credential='true' ";
-			} else {
-				$html .= "credential='false' ";
-				if ( isset( $value["endpointRead"] ) ) {
-					$html .= "endpoint='" . $value["endpointRead"] . "' ";
-				}
-
-				if ( isset( $value["HTTPMethodForRead"] ) ) {
-					$html .= "method='" . $value["HTTPMethodForRead"] . "' ";
-				}
-
-				if ( isset( $value["nameParameterRead"] ) ) {
-					$html .= "parameter='" . $value["nameParameterRead"] . "' ";
-				}
-			}
-			// print_r($value);
-			$html .= ">";
-			$html .= $key;
-			$html .= "</option>";
-			// print_r($html);
+			$options .= Html::element( 'option', $attributes, $key );
 		}
 
-		$html .= '<option value="other" ';
-		if ( $configIri === "" ) {
-			$html .= "selected='selected'";
+		$options .= Html::element(
+			'option',
+			[ 'value' => 'other', 'selected' => $configIri === '' ],
+			'Other'
+		);
+
+		return Html::rawElement(
+			'select',
+			[ 'id' => 'config', 'name' => 'config', 'class' => 'form-select' ],
+			$options
+		);
+	}
+
+	/**
+	 * Options of Sgvizler2
+	 *
+	 * @param string $class
+	 * @return string
+	 */
+	private function printSgvizlerOptions( $class ) {
+		$html = Html::openElement( 'div', [ 'id' => 'sgvizlerInputsForm', 'class' => $class ] );
+
+		$html .= $this->formRow(
+			'linkedwiki-specialsparqlquery_options',
+			'options',
+			Html::rawElement( 'div', [ 'class' => 'input-group' ],
+				Html::element( 'input', [
+					'class' => 'form-control',
+					'type' => 'text',
+					'id' => 'options',
+					'value' => 'width=100%!height=500px',
+					'placeholder' => 'JSON / chart options'
+				] )
+				. Html::element(
+					'button',
+					[ 'type' => 'button', 'id' => 'loadOption', 'class' => 'btn btn-outline-primary' ],
+					$this->msg( 'linkedwiki-specialsparqlquery_loadoptions' )->text()
+				)
+			)
+		);
+
+		// Format and query parameter
+		$html .= Html::rawElement( 'div', [ 'class' => 'row mb-3 align-items-center' ],
+			$this->label( 'linkedwiki-specialsparqlquery_format', 'format' )
+			. Html::rawElement( 'div', [ 'class' => 'col-sm-4 mb-2 mb-sm-0' ],
+				Html::element( 'input', [ 'class' => 'form-control', 'type' => 'text', 'id' => 'format' ] )
+			)
+			. $this->label( 'linkedwiki-specialsparqlquery_parameter', 'parameter' )
+			. Html::rawElement( 'div', [ 'class' => 'col-sm-4' ],
+				Html::element( 'input', [
+					'class' => 'form-control',
+					'type' => 'text',
+					'id' => 'parameter',
+					'value' => 'query'
+				] )
+			)
+		);
+
+		// Method, logs level and language
+		$lang = str_starts_with( $this->getLanguage()->getCode(), 'fr' ) ? 'fr' : 'en';
+		$html .= Html::rawElement( 'div', [ 'class' => 'row mb-3 align-items-center' ],
+			$this->label( 'linkedwiki-specialsparqlquery_method', 'method' )
+			. $this->smallSelect( 'method', [ '' => '', 'GET' => 'GET', 'POST' => 'POST' ], '' )
+			. $this->label( 'linkedwiki-specialsparqlquery_loglevel', 'logsLevel' )
+			. $this->smallSelect( 'logsLevel', [ '0' => '0', '1' => '1', '2' => '2' ], '2' )
+			. $this->label( 'linkedwiki-specialsparqlquery_language', 'lang' )
+			. $this->smallSelect( 'lang', [ 'en' => 'English', 'fr' => 'Français' ], $lang )
+		);
+
+		return $html . Html::closeElement( 'div' );
+	}
+
+	/**
+	 * Chart selector and buttons
+	 *
+	 * @param string $jsOnly
+	 * @return string
+	 */
+	private function printActions( $jsOnly ) {
+		return Html::rawElement( 'div', [
+			'class' => 'd-flex justify-content-end align-items-center flex-wrap gap-2 pt-2 border-top'
+		],
+			Html::rawElement( 'div', [ 'class' => $jsOnly, 'style' => 'min-width: 320px;' ],
+				Html::element( 'select', [
+					'id' => 'chart',
+					'aria-label' => $this->msg( 'linkedwiki-specialsparqlquery_visualization' )->text()
+				] )
+			)
+			. Html::element(
+				'button',
+				[ 'type' => 'button', 'id' => 'execQuery', 'class' => 'btn btn-primary' ],
+				$this->msg( 'linkedwiki-specialsparqlquery_sendquery' )->text()
+			)
+			. Html::element(
+				'button',
+				[ 'type' => 'button', 'id' => 'seeDoc', 'class' => 'btn btn-secondary ' . $jsOnly ],
+				$this->msg( 'linkedwiki-specialsparqlquery_seethedoc' )->text()
+			)
+		);
+	}
+
+	/**
+	 * Wiki text to copy when the query is executed in PHP
+	 *
+	 * @param string $query
+	 * @param string $endpoint
+	 * @param string $config
+	 * @param string|null $configDefault
+	 * @return string
+	 */
+	private function wikiText( $query, $endpoint, $config, $configDefault ) {
+		if ( $query === '' ) {
+			return '';
 		}
-		$html .= '>Other</option>';
-		$html .= "</select>";
-		return $html;
+		$template = "{{#sparql:\n" . $query;
+		if ( $config === 'other' && $endpoint !== '' ) {
+			$template .= "\n|endpoint=" . $endpoint;
+		} elseif ( $config !== '' && $config !== 'other' ) {
+			if ( $config !== $configDefault ) {
+				$template .= "\n|config=" . $config;
+			}
+		} else {
+			return 'An endpoint Sparql or a configuration by default is not found.';
+		}
+		return $template . "\n}}";
+	}
+
+	/**
+	 * @param string $message
+	 * @param string $for
+	 * @return string
+	 */
+	private function label( $message, $for ) {
+		return Html::element(
+			'label',
+			[ 'for' => $for, 'class' => 'col-sm-2 col-form-label' ],
+			$this->msg( $message )->text()
+		);
+	}
+
+	/**
+	 * @param string $message
+	 * @param string $for
+	 * @param string $content HTML
+	 * @param array $attributes
+	 * @return string
+	 */
+	private function formRow( $message, $for, $content, $attributes = [] ) {
+		$attributes['class'] = trim( 'row mb-3 ' . ( $attributes['class'] ?? '' ) );
+		return Html::rawElement( 'div', $attributes,
+			$this->label( $message, $for )
+			. Html::rawElement( 'div', [ 'class' => 'col-sm-10' ], $content )
+		);
+	}
+
+	/**
+	 * @param string $id
+	 * @param array $values value => label
+	 * @param string $selected
+	 * @return string
+	 */
+	private function smallSelect( $id, $values, $selected ) {
+		$options = '';
+		foreach ( $values as $value => $label ) {
+			$options .= Html::element(
+				'option',
+				[ 'value' => (string)$value, 'selected' => (string)$value === $selected ],
+				$label
+			);
+		}
+		return Html::rawElement( 'div', [ 'class' => 'col-sm-2 mb-2 mb-sm-0' ],
+			Html::rawElement( 'select', [ 'id' => $id, 'class' => 'form-select' ], $options )
+		);
+	}
+
+	/**
+	 * @param string $id
+	 * @param string $value
+	 * @param bool $checked
+	 * @param string $label HTML
+	 * @return string
+	 */
+	private function radio( $id, $value, $checked, $label ) {
+		return Html::rawElement( 'div', [ 'class' => 'form-check' ],
+			Html::element( 'input', [
+				'class' => 'form-check-input',
+				'type' => 'radio',
+				'name' => 'radio',
+				'id' => $id,
+				'value' => $value,
+				'checked' => $checked
+			] )
+			. Html::rawElement( 'label', [ 'class' => 'form-check-label', 'for' => $id ], $label )
+		);
+	}
+
+	/**
+	 * @param string $target
+	 * @param string $message
+	 * @param bool $active
+	 * @param string $class
+	 * @return string
+	 */
+	private function tabButton( $target, $message, $active = false, $class = '' ) {
+		return Html::rawElement( 'li', [ 'class' => trim( 'nav-item ' . $class ), 'role' => 'presentation' ],
+			Html::element( 'button', [
+				'class' => $active ? 'nav-link active' : 'nav-link',
+				'id' => $target . 'Button',
+				'type' => 'button',
+				'role' => 'tab',
+				'data-bs-toggle' => 'tab',
+				'data-bs-target' => '#' . $target,
+				'aria-controls' => $target,
+				'aria-selected' => $active ? 'true' : 'false'
+			], $this->msg( $message )->text() )
+		);
+	}
+
+	/**
+	 * @param string $id
+	 * @param string $idPre
+	 * @return string
+	 */
+	private function consolePane( $id, $idPre ) {
+		return Html::rawElement( 'div', [ 'class' => 'tab-pane', 'id' => $id, 'role' => 'tabpanel' ],
+			Html::rawElement( 'div', [ 'class' => 'bg-light p-4' ],
+				Html::element( 'pre', [ 'id' => $idPre, 'dir' => 'ltr' ] )
+			)
+		);
 	}
 }

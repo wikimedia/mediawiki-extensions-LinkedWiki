@@ -1,8 +1,8 @@
 --[[
 	Registers and defines functions to access LinkedWiki through the Scribunto extension
 	Provides Lua setupInterface
- @copyright (c) 2021 Bordercloud.com
- @author Karima Rafes <karima.rafes@bordercloud.com>
+ @copyright (c) 2026 Karima Rafes
+ @author Karima Rafes <karima.rafes@gmail.com>
  @link https://www.mediawiki.org/wiki/Extension:LinkedWiki
  @license CC-BY-SA-4.0
 ]]

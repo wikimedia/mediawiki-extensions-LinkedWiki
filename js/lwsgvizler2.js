@@ -5,7 +5,7 @@
  *
  * @author Karima Rafes < karima dot rafes@gmail.com >
  */
-/* globals mediaWiki jQuery */
+/* globals mediaWiki */
 ( function ( mw, $ ) {
 	$( () => {
 		// eslint-disable-next-line  no-jquery/no-global-selector
@@ -15,7 +15,7 @@
 				$obj.containerchart( {
 					googleApiKey: $obj.data( 'googleapikey' ),
 					osmAccessToken: $obj.data( 'osmaccesstoken' ),
-					path: mw.config.get( 'wgScriptPath' ) + '/extensions/LinkedWiki/node_modules/sgvizler2/build/browser'
+					path: mw.config.get( 'wgScriptPath' ) + '/extensions/LinkedWiki/node_modules/sgvizler2/dist'
 				} );
 			}
 		);

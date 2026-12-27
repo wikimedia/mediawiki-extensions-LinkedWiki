@@ -1,6 +1,6 @@
 {
 	"name": "LinkedWiki",
-	"version": "3.7.2",
+	"version": "3.8.0",
 	"author": [
 		"[https://www.mediawiki.org/wiki/User:Karima_Rafes Karima Rafes]"
 	],
@@ -63,46 +63,69 @@
 		}
 	},
 	"AutoloadClasses": {
-		"LinkedWikiConfig": "LinkedWikiConfig.php",
-		"LinkedWiki": "LinkedWiki.php",
-		"LinkedWikiStatus": "LinkedWikiStatus.php",
+		"MediaWiki\\Extension\\LinkedWiki\\LinkedWikiConfig": "LinkedWikiConfig.php",
+		"MediaWiki\\Extension\\LinkedWiki\\LinkedWiki": "LinkedWiki.php",
+		"MediaWiki\\Extension\\LinkedWiki\\LinkedWikiStatus": "LinkedWikiStatus.php",
 
-		"SpecialSparqlQuery": "specialpages/SpecialSparqlQuery.php",
-		"SpecialSparqlFlintEditor": "specialpages/SpecialSparqlFlintEditor.php",
-		"SpecialLinkedWikiConfig": "specialpages/SpecialLinkedWikiConfig.php",
-		"SpecialRDFUnit": "specialpages/SpecialRDFUnit.php",
-		"SpecialRDFSave": "specialpages/SpecialRDFSave.php",
+		"MediaWiki\\Extension\\LinkedWiki\\SpecialSparqlQuery": "specialpages/SpecialSparqlQuery.php",
+		"MediaWiki\\Extension\\LinkedWiki\\SpecialSparqlFlintEditor": "specialpages/SpecialSparqlFlintEditor.php",
+		"MediaWiki\\Extension\\LinkedWiki\\SpecialLinkedWikiConfig": "specialpages/SpecialLinkedWikiConfig.php",
+		"MediaWiki\\Extension\\LinkedWiki\\SpecialSHACLReport": "specialpages/SpecialSHACLReport.php",
+		"MediaWiki\\Extension\\LinkedWiki\\SpecialRDFSave": "specialpages/SpecialRDFSave.php",
 
-		"SparqlParser": "parser/SparqlParser.php",
-		"ToolsParser": "parser/ToolsParser.php",
+		"MediaWiki\\Extension\\LinkedWiki\\SparqlParser": "parser/SparqlParser.php",
+		"MediaWiki\\Extension\\LinkedWiki\\ToolsParser": "parser/ToolsParser.php",
 
-		"RDFTag": "tag/RDFTag.php",
+		"MediaWiki\\Extension\\LinkedWiki\\RDFTagHooks": "tag/RDFTagHooks.php",
+		"MediaWiki\\Extension\\LinkedWiki\\RDFTagRenderer": "tag/RDFTagRenderer.php",
+		"MediaWiki\\Extension\\LinkedWiki\\RDFTagParser": "tag/RDFTagParser.php",
+		"MediaWiki\\Extension\\LinkedWiki\\RDFPipeParser": "tag/RDFPipeParser.php",
 
-		"LinkedWikiLuaLibrary": "lua/LinkedWikiLuaLibrary.php",
+		"MediaWiki\\Extension\\LinkedWiki\\LinkedWikiLuaLibrary": "lua/LinkedWikiLuaLibrary.php",
 
-		"StorageMethodAbstract": "storageMethod/StorageMethodAbstract.php",
-		"StorageInGraphMethod": "storageMethod/StorageInGraphMethod.php",
-		"SimpleStorageMethod": "storageMethod/SimpleStorageMethod.php",
-		"WikidataStorageMethod": "storageMethod/WikidataStorageMethod.php",
-		"DatabaseTestDataMethod": "storageMethod/DatabaseTestDataMethod.php",
+		"MediaWiki\\Extension\\LinkedWiki\\StorageMethodAbstract": "storageMethod/StorageMethodAbstract.php",
+		"MediaWiki\\Extension\\LinkedWiki\\StorageInGraphMethod": "storageMethod/StorageInGraphMethod.php",
+		"MediaWiki\\Extension\\LinkedWiki\\SimpleStorageMethod": "storageMethod/SimpleStorageMethod.php",
+		"MediaWiki\\Extension\\LinkedWiki\\WikidataStorageMethod": "storageMethod/WikidataStorageMethod.php",
+		"MediaWiki\\Extension\\LinkedWiki\\DatabaseTestDataMethod": "storageMethod/DatabaseTestDataMethod.php",
 
-		"InvalidatePageWithQueryJob": "job/InvalidatePageWithQueryJob.php",
-		"LoadRDFJob": "job/LoadRDFJob.php"
+		"MediaWiki\\Extension\\LinkedWiki\\InvalidatePageWithQueryJob": "job/InvalidatePageWithQueryJob.php",
+		"MediaWiki\\Extension\\LinkedWiki\\LoadRDFJob": "job/LoadRDFJob.php",
+
+		"MediaWiki\\Extension\\LinkedWiki\\NamespaceData": "namespace/NamespaceData.php",
+		"MediaWiki\\Extension\\LinkedWiki\\NamespaceHooks": "namespace/NamespaceHooks.php",
+
+		"MediaWiki\\Extension\\LinkedWiki\\PyShaclParser": "shacl/PyShaclParser.php"
 	},
 	"JobClasses": {
-		"InvalidatePageWithQuery": "InvalidatePageWithQueryJob",
-		"LoadRDF": "LoadRDFJob"
+		"InvalidatePageWithQuery": "MediaWiki\\Extension\\LinkedWiki\\InvalidatePageWithQueryJob",
+		"LoadRDF": "MediaWiki\\Extension\\LinkedWiki\\LoadRDFJob"
+	},
+	"HookHandlers": {
+		"defaultHandler": {
+			"class": "MediaWiki\\Extension\\LinkedWiki\\LinkedWiki"
+		},
+		"rdfTagHandler": {
+			"class": "MediaWiki\\Extension\\LinkedWiki\\RDFTagHooks"
+		},
+		"NamespaceHandler": {
+			"class": "MediaWiki\\Extension\\LinkedWiki\\NamespaceHooks"
+		}
+
 	},
 	"Hooks": {
-		"ParserFirstCallInit": "LinkedWiki::parserFirstCallInit",
-		"ParserClearState": "LinkedWiki::onParserClearState",
-		"ScribuntoExternalLibraries": "LinkedWiki::scribuntoExternalLibraries",
-		"RawPageViewBeforeOutput": "RDFTag::rawRDFSource",
-		"EditFilterMergedContent": "RDFTag::onEditFilterMergedContent",
-		"ArticleDeleteAfterSuccess": "LinkedWiki::onArticleDeleteAfterSuccess",
-		"BeforePageDisplay": "LinkedWiki::onBeforePageDisplay",
-		"SkinTemplateNavigation::Universal": "LinkedWiki::onSkinTemplateNavigationUniversal",
-		"TitleMove": "LinkedWiki::onTitleMove"
+		"ParserFirstCallInit": "defaultHandler",
+		"ParserClearState": "defaultHandler",
+		"ScribuntoExternalLibraries": "defaultHandler",
+		"RawPageViewBeforeOutput": "rdfTagHandler",
+		"EditFilterMergedContent": "rdfTagHandler",
+		"ArticleDeleteAfterSuccess": "defaultHandler",
+		"BeforePageDisplay": "defaultHandler",
+		"SkinTemplateNavigation::Universal": [
+			"defaultHandler",
+			"NamespaceHandler"
+		],
+		"TitleMove": "defaultHandler"
 	},
 	"MessagesDirs": {
 		"LinkedWiki": [
@@ -113,7 +136,7 @@
 		"linkedwiki-specialsparqlquery-alias": "specialpages/SpecialSparqlQuery.alias.php",
 		"linkedwiki-specialsparqlflinteditor-alias": "specialpages/SpecialSparqlFlintEditor.alias.php",
 		"linkedwiki-specialLinkewikiconfig-alias": "specialpages/SpecialLinkedWikiConfig.alias.php",
-		"linkedwiki-specialrdfunit-alias": "specialpages/SpecialRDFUnit.alias.php",
+		"linkedwiki-specialshaclreport-alias": "specialpages/SpecialSHACLReport.alias.php",
 		"linkedwiki-specialrdfsave-alias": "specialpages/SpecialRDFSave.alias.php",
 		"LinkedWikiMagic": "LinkedWiki.i18n.magic.php"
 	},
@@ -148,9 +171,8 @@
 		},
 		"ext.LinkedWiki.sgvizler2": {
 			"scripts": [
-				"node_modules/popper.js/dist/umd/popper.min.js",
-				"node_modules/bootstrap/dist/js/bootstrap.min.js",
-				"node_modules/sgvizler2/build/browser/sgvizler2.min.js"
+				"node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
+				"node_modules/sgvizler2/dist/sgvizler2.min.js"
 			],
 			"styles": [
 				"resources/bootstrap/dist/bootstrap.light.min.css",
@@ -159,11 +181,11 @@
 		},
 		"ext.LinkedWiki.SpecialSparqlQuery": {
 			"scripts": [
-				"node_modules/sgvizler2/build/browser/lib/bootstrap-select/js/bootstrap-select.js",
+				"node_modules/sgvizler2/dist/lib/tom-select/dist/js/tom-select.complete.min.js",
 				"js/SparqlEditor/form.js"
 			],
 			"styles": [
-				"node_modules/sgvizler2/build/browser/lib/bootstrap-select/css/bootstrap-select.min.css"
+				"node_modules/sgvizler2/dist/lib/tom-select/dist/css/tom-select.bootstrap5.min.css"
 			],
 			"dependencies": [
 				"ext.LinkedWiki.sgvizler2"
@@ -190,21 +212,21 @@
 	},
 	"SpecialPages": {
 		"linkedwiki-specialsparqlquery": {
-			"class": "SpecialSparqlQuery",
+			"class": "MediaWiki\\Extension\\LinkedWiki\\SpecialSparqlQuery",
 			"services": [
 				"ConfigFactory"
 			]
 		},
-		"linkedwiki-specialsparqlflinteditor": "SpecialSparqlFlintEditor",
-		"linkedwiki-speciallinkedwikiconfig": "SpecialLinkedWikiConfig",
-		"linkedwiki-specialrdfunit": {
-			"class": "SpecialRDFUnit",
+		"linkedwiki-specialsparqlflinteditor": "MediaWiki\\Extension\\LinkedWiki\\SpecialSparqlFlintEditor",
+		"linkedwiki-speciallinkedwikiconfig": "MediaWiki\\Extension\\LinkedWiki\\SpecialLinkedWikiConfig",
+		"linkedwiki-specialshaclreport": {
+			"class": "MediaWiki\\Extension\\LinkedWiki\\SpecialSHACLReport",
 			"services": [
 				"ConfigFactory"
 			]
 		},
 		"linkedwiki-specialrdfsave": {
-			"class": "SpecialRDFSave",
+			"class": "MediaWiki\\Extension\\LinkedWiki\\SpecialRDFSave",
 			"services": [
 				"ConfigFactory",
 				"ContentLanguage",
@@ -215,10 +237,10 @@
 	},
 	"manifest_version": 2,
 	"requires": {
-		"MediaWiki": ">= 1.46"
+		"MediaWiki": ">= 1.47"
 	},
 	"ConfigRegistry": {
-		"wgLinkedWiki": "LinkedWiki::makeConfig"
+		"wgLinkedWiki": "MediaWiki\\Extension\\LinkedWiki\\LinkedWiki::makeConfig"
 	},
 	"config_prefix": "wgLinkedWiki",
 	"config": {
@@ -251,7 +273,7 @@
 					"nameParameterRead": "query",
 					"nameParameterWrite": "update",
 					"lang": "en",
-					"storageMethodClass": "SimpleStorageMethod"
+					"storageMethodClass": "MediaWiki\\Extension\\LinkedWiki\\SimpleStorageMethod"
 				},
 				"http://www.wikidata.org": {
 					"debug": false,
@@ -259,7 +281,7 @@
 					"endpointRead": "https://query.wikidata.org/sparql",
 					"typeRDFDatabase": "blazegraph",
 					"HTTPMethodForRead": "GET",
-					"storageMethodClass": "WikidataStorageMethod",
+					"storageMethodClass": "MediaWiki\\Extension\\LinkedWiki\\WikidataStorageMethod",
 					"lang": "en"
 				}
 			},
@@ -278,6 +300,14 @@
 			"description": "If you have install Rapper, you can choose to check the RDF when you save a page, with this option.",
 			"value": false
 		},
+		"RDFPipePath": {
+			"description": "Path of rdfpipe to check RDF page.",
+			"value": "/usr/local/bin/rdfpipe"
+		},
+		"PyShaclPath": {
+			"description": "Path of pyshacl to build the SHACL reports.",
+			"value": "/usr/local/bin/pyshacl"
+		},
 		"GoogleApiKey": {
 			"description": "Google API key, if you use Google charts. (https://developers.google.com/places/web-service/get-api-key)",
 			"value": "GOOGLE_MAP_API_KEY"
@@ -285,6 +315,23 @@
 		"OSMAccessToken": {
 			"description": "OpenStreetMap Access Token, if you use OpenStreetMap via the Leaflet charts. (https://www.mapbox.com/)",
 			"value": "OPENSTREETMAP_ACCESS_TOKEN"
+		},
+		"NamespaceDataShow": {
+			"description": "You can choose to show a Data tab for the main and user pages to open the pages in the Data and UserData namespace.",
+			"value": false
+		},
+		"NamespaceData": {
+			"description": "List of default tabs when NamespaceDataShow is enabled",
+			"value": {
+				"data_main": {
+					"namespace": 0,
+					"target": 10000
+				},
+				"data_user": {
+					"namespace": 2,
+					"target": 10002
+				}
+			}
 		}
 	},
 	"load_composer_autoloader": true
