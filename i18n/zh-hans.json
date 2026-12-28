@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"GuoPC",
 			"LittlePaw365",
 			"Ywang",
 			"沈澄心"
@@ -39,6 +40,13 @@
 	"linkedwiki-specialsparqlquery_visualization": "可视化",
 	"linkedwiki-specialsparqlquery_seethedoc": "查看文档",
 	"linkedwiki-specialsparqlquery_result": "结果",
+	"linkedwiki-specialsparqlquery_loadoptions": "加载选项",
+	"linkedwiki-specialsparqlquery_format": "格式",
+	"linkedwiki-specialsparqlquery_parameter": "查询参数",
+	"linkedwiki-specialsparqlquery_method": "HTTP方法",
+	"linkedwiki-specialsparqlquery_language": "语言",
+	"linkedwiki-specialsparqlquery_html": "HTML",
+	"linkedwiki-specialsparqlquery_javascript": "Javascript",
 	"action-data-edit": "编辑数据页面（命名空间Data和UserData内），使用[[Special:RDFSave]]传输这些数据并检查RDF图",
 	"right-data-edit": "编辑数据页面（命名空间Data和UserData内），使用[[Special:RDFSave]]传输这些数据并使用[[Special:SHACLReport]]检查RDF图。[https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:LinkedWiki/Import_in_wiki_to_write,_check,_transfer_and_validate_RDF 文档]",
 	"linkedwiki-col-pages": "标题",
