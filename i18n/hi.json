@@ -1,8 +1,18 @@
 {
 	"@metadata": {
 		"authors": [
-			"Abijeet Patro"
+			"Abijeet Patro",
+			"Shubhangi Shukla"
 		]
 	},
+	"linkedwiki-specialshaclreport": "SHACL रिपोर्ट",
+	"linkedwiki-specialsparqlquery_loadoptions": "विकल्प लोड करें",
+	"linkedwiki-specialsparqlquery_format": "प्रारूप",
+	"linkedwiki-specialsparqlquery_parameter": "क्वेरी पैरामीटर",
+	"linkedwiki-specialsparqlquery_method": "HTTP विधि",
+	"linkedwiki-specialsparqlquery_language": "भाषा",
+	"linkedwiki-specialsparqlquery_html": "HTML",
+	"linkedwiki-specialsparqlquery_javascript": "जावास्क्रिप्ट",
+	"right-data-edit": "डेटा पृष्ठों (Data और UserData नामस्थानों में) को संपादित करें, इस डेटा को [[Special:RDFSave]] के साथ स्थानांतरित करें और [[Special:SHACLReport]] के साथ RDF ग्राफ़ की जाँच करें। [https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:LinkedWiki/Import_in_wiki_to_write,_check,_transfer_and_validate_RDF प्रलेखन]",
 	"linkedwiki-col-pages": "शीर्षक"
 }

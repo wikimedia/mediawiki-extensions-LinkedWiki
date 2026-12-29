@@ -1,8 +1,11 @@
 {
 	"@metadata": {
 		"authors": [
+			"Kareyac",
 			"Սերգեյ Սաֆարյան"
 		]
 	},
-	"linkedwiki-specialsparqlquery_options": "Ընտրանքներ"
+	"linkedwiki-specialsparqlquery_options": "Ընտրանքներ",
+	"linkedwiki-specialsparqlquery_format": "Ձևաչափ",
+	"linkedwiki-specialsparqlquery_language": "Լեզու"
 }
