@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Tauqeerkhansurani"
+			"Tauqeerkhansurani",
+			"Saraiki"
 		]
 	},
 	"linkedwiki-desc": "وکی وچ جڑیا ڈیٹا ݙیکھو",
@@ -17,7 +18,6 @@
 	"linkedwiki-category-rdf-schema": "RDF سکیما",
 	"linkedwiki-category-query": "SPARQL پچھ",
 	"linkedwiki-category-query-error": "خراب SPARQL پچھ",
-	"linkedwiki-specialrdfunit": "RDF آزمائش کیس",
 	"linkedwiki-specialsparqlflinteditor": "SPARQL Flint ترمیم کنندہ",
 	"linkedwiki-specialsparqlquery": "SPARQL ترمیم کنندہ",
 	"linkedwiki-specialsparqlquery_categorysparqlquery": "SPARQL پچھ",
@@ -36,6 +36,7 @@
 	"linkedwiki-specialsparqlquery_visualization": "نظارہ",
 	"linkedwiki-specialsparqlquery_seethedoc": "دستاویز ݙیکھو",
 	"linkedwiki-specialsparqlquery_result": "نتیجہ",
+	"linkedwiki-specialsparqlquery_html": "ایچ ٹی ایم ایل",
 	"action-data-edit": "ڈیٹا صفحے سودھو (ناں تھاں Data تے UserData وچ)، ایہ ڈیٹا [[Special:RDFSave]] نال منتقل کرو تے RDF گراف چیک کرو",
 	"right-data-edit": "ڈیٹا صفحے سودھو (ناں تھاں Data تے UserData وچ)، ایہ ڈیٹا [[Special:RDFSave]] نال منتقل کرو تے [[Special:RDFUnit]] نال RDF گراف چیک کرو۔ [https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:LinkedWiki/Import_in_wiki_to_write,_check,_transfer_and_validate_RDF Documentations]",
 	"linkedwiki-col-pages": "عنوان",
