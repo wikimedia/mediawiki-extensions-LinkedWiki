@@ -2,12 +2,14 @@
 	"@metadata": {
 		"authors": [
 			"Beginneruser",
-			"Jeeputer"
+			"Jeeputer",
+			"LProfo"
 		]
 	},
 	"linkedwiki-refresh": "تازه‌سازی",
 	"linkedwiki-specialsparqlquery_option1part2details": "(بدون حافظۀ نهان و فقط برای داده‌های عمومی)",
 	"linkedwiki-specialsparqlquery_options": "گزینه‌ها",
 	"linkedwiki-specialsparqlquery_loglevel": "سطح سیاهه‌ها",
-	"linkedwiki-specialsparqlquery_result": "نتیجه"
+	"linkedwiki-specialsparqlquery_result": "نتیجه",
+	"linkedwiki-col-page-current-state": "وضعیت کنونی"
 }
